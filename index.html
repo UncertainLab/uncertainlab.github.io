@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="fr" data-lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UncertainLab</title>
+<meta name="description" content="UncertainLab — optimisation numérique et prévision sous incertitude. Numerical optimization and forecasting under uncertainty.">
+<meta property="og:title" content="UncertainLab">
+<meta property="og:description" content="Optimisation numérique et prévision sous incertitude · Numerical optimization and forecasting under uncertainty">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://uncertainlab.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23102a43'/%3E%3Cpath d='M5 22 L14 15 L27 5 L27 25 Z' fill='%2338b2ac' opacity='.45'/%3E%3Cpath d='M5 22 L14 15 L27 14' fill='none' stroke='%23fff' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #fbfaf7;
+    --surface: #ffffff;
+    --ink: #102a43;
+    --muted: #52667a;
+    --line: #e2e0d8;
+    --accent: #0f766e;
+    --accent-soft: #0f766e22;
+    --band: #0f766e;
+    --code-bg: #f1efe8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1721;
+      --surface: #14212e;
+      --ink: #e8eef4;
+      --muted: #9db0c2;
+      --line: #263646;
+      --accent: #5eead4;
+      --accent-soft: #5eead422;
+      --band: #5eead4;
+      --code-bg: #0a121a;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  /* Bilingue : on masque la langue inactive */
+  html[data-lang="fr"] [lang="en"],
+  html[data-lang="en"] [lang="fr"] { display: none !important; }
+
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { text-decoration-thickness: 2px; }
+
+  header.top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px; padding: 20px 0;
+  }
+  .brand { font-weight: 700; letter-spacing: -0.01em; font-size: 1.15rem; color: var(--ink); text-decoration: none; }
+  .brand span { color: var(--accent); }
+  nav { display: flex; align-items: center; gap: 22px; font-size: 0.95rem; }
+  nav a { color: var(--muted); text-decoration: none; }
+  nav a:hover { color: var(--ink); }
+  .lang {
+    font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+    color: var(--ink); background: transparent;
+    border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px;
+  }
+  .lang:hover { border-color: var(--accent); }
+
+  .hero {
+    display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center;
+    padding: 56px 0 72px;
+  }
+  .eyebrow {
+    font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent); margin: 0 0 14px;
+  }
+  h1 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-weight: 500; font-size: clamp(2.2rem, 5vw, 3.4rem); line-height: 1.1;
+    letter-spacing: -0.02em; margin: 0 0 20px; text-wrap: balance;
+  }
+  .lede { font-size: 1.15rem; color: var(--muted); margin: 0 0 28px; max-width: 34em; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn {
+    display: inline-block; padding: 10px 18px; border-radius: 8px;
+    font-weight: 600; font-size: 0.95rem; text-decoration: none;
+    border: 1px solid var(--line); color: var(--ink); background: var(--surface);
+  }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  .btn:hover { border-color: var(--accent); }
+  .fan { width: 100%; height: auto; display: block; }
+  .fan .grid { stroke: var(--line); stroke-width: 1; }
+  .fan .hist { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .fan .median { fill: none; stroke: var(--band); stroke-width: 2.5; stroke-dasharray: 6 6; stroke-linecap: round; }
+  .fan .b1 { fill: var(--band); opacity: 0.14; }
+  .fan .b2 { fill: var(--band); opacity: 0.22; }
+  .fan .now { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 2 4; }
+  .fan circle { fill: var(--bg); stroke: var(--ink); stroke-width: 2.5; }
+
+  section { padding: 56px 0; border-top: 1px solid var(--line); }
+  h2 {
+    font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+    font-weight: 500; font-size: 1.8rem; letter-spacing: -0.01em; margin: 0 0 8px;
+  }
+  .sub { color: var(--muted); margin: 0 0 32px; max-width: 42em; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .grid2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .card {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 24px; display: flex; flex-direction: column;
+  }
+  .card h3 { margin: 0 0 8px; font-size: 1.1rem; }
+  .card h3 a { color: var(--ink); text-decoration: none; }
+  .card h3 a:hover { color: var(--accent); }
+  .card p { margin: 0 0 14px; color: var(--muted); font-size: 0.97rem; }
+  .num { font-family: Georgia, serif; color: var(--accent); font-size: 0.95rem; margin-bottom: 10px; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .tag {
+    font-size: 0.75rem; font-weight: 600; padding: 2px 9px; border-radius: 999px;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .links { margin-top: auto; display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.92rem; font-weight: 600; }
+  pre {
+    margin: 0 0 16px; padding: 12px 14px; border-radius: 8px; overflow-x: auto;
+    background: var(--code-bg); border: 1px solid var(--line);
+    font: 0.85rem/1.5 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.9em; }
+  footer { border-top: 1px solid var(--line); padding: 28px 0 48px; color: var(--muted); font-size: 0.9rem; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+
+  @media (max-width: 820px) {
+    .hero { grid-template-columns: 1fr; padding: 32px 0 48px; }
+    .grid3, .grid2 { grid-template-columns: 1fr; }
+    nav a { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <a class="brand" href="#">Uncertain<span>Lab</span></a>
+    <nav>
+      <a href="#recherche"><span lang="fr">Recherche</span><span lang="en">Research</span></a>
+      <a href="#logiciels"><span lang="fr">Logiciels</span><span lang="en">Software</span></a>
+      <a href="#projets"><span lang="fr">Projets</span><span lang="en">Projects</span></a>
+      <a href="https://github.com/UncertainLab">GitHub</a>
+      <button class="lang" id="lang-toggle" type="button" aria-label="Changer de langue / Switch language">EN</button>
+    </nav>
+  </header>
+
+  <main>
+    <div class="hero">
+      <div>
+        <p class="eyebrow">
+          <span lang="fr">Optimisation · Prévision · Logiciel libre</span>
+          <span lang="en">Optimization · Forecasting · Open source</span>
+        </p>
+        <h1>
+          <span lang="fr">Décider et prévoir quand l'avenir est incertain.</span>
+          <span lang="en">Deciding and forecasting when the future is uncertain.</span>
+        </h1>
+        <p class="lede">
+          <span lang="fr">UncertainLab est un groupe de recherche centré sur l'Université de Montréal. Nous développons des méthodes d'optimisation numérique et des modèles de prévision, ainsi que les logiciels libres qui permettent de les utiliser et de les reproduire.</span>
+          <span lang="en">UncertainLab is a research group centred at Université de Montréal. We develop numerical optimization methods and forecasting models, along with the open-source software that makes them usable and reproducible.</span>
+        </p>
+        <div class="cta">
+          <a class="btn primary" href="#logiciels"><span lang="fr">Voir les logiciels</span><span lang="en">Browse the software</span></a>
+          <a class="btn" href="https://github.com/UncertainLab"><span lang="fr">Organisation GitHub</span><span lang="en">GitHub organization</span></a>
+        </div>
+      </div>
+
+      <svg class="fan" viewBox="0 0 520 260" role="img" aria-labelledby="fan-title">
+        <title id="fan-title">Série observée suivie d'une prévision et de ses intervalles d'incertitude — Observed series followed by a forecast with its uncertainty bands</title>
+        <line class="grid" x1="0" y1="60" x2="520" y2="60"/>
+        <line class="grid" x1="0" y1="120" x2="520" y2="120"/>
+        <line class="grid" x1="0" y1="180" x2="520" y2="180"/>
+        <line class="grid" x1="0" y1="240" x2="520" y2="240"/>
+        <path class="b1" d="M280,112 C360,70 440,30 520,8 L520,170 C440,150 360,135 280,112 Z"/>
+        <path class="b2" d="M280,112 C360,84 440,60 520,44 L520,128 C440,122 360,120 280,112 Z"/>
+        <line class="now" x1="280" y1="10" x2="280" y2="250"/>
+        <polyline class="hist" points="0,196 35,178 70,188 105,150 140,164 175,128 210,142 245,118 280,112"/>
+        <path class="median" d="M280,112 C360,100 440,92 520,84"/>
+        <circle cx="280" cy="112" r="5"/>
+      </svg>
+    </div>
+
+    <section id="recherche">
+      <h2><span lang="fr">Axes de recherche</span><span lang="en">Research themes</span></h2>
+      <p class="sub">
+        <span lang="fr">Des algorithmes aux applications, avec un souci constant de rigueur numérique.</span>
+        <span lang="en">From algorithms to applications, with a constant concern for numerical rigor.</span>
+      </p>
+      <div class="grid3">
+        <div class="card">
+          <div class="num">01</div>
+          <h3><span lang="fr">Optimisation non linéaire sous contraintes</span><span lang="en">Constrained nonlinear optimization</span></h3>
+          <p>
+            <span lang="fr">Moindres carrés non linéaires avec contraintes linéaires et non linéaires : méthodes de Gauss-Newton, lagrangien augmenté et régions de confiance.</span>
+            <span lang="en">Nonlinear least squares with linear and nonlinear constraints: Gauss-Newton methods, augmented Lagrangians and trust regions.</span>
+          </p>
+        </div>
+        <div class="card">
+          <div class="num">02</div>
+          <h3><span lang="fr">Prévision de la demande</span><span lang="en">Demand forecasting</span></h3>
+          <p>
+            <span lang="fr">Modèles de prévision à court terme pour la demande d'électricité et le transport aérien, à partir de séries temporelles et de données ouvertes.</span>
+            <span lang="en">Short-term forecasting models for electricity demand and air transport, built on time series and open data.</span>
+          </p>
+        </div>
+        <div class="card">
+          <div class="num">03</div>
+          <h3><span lang="fr">Logiciel scientifique ouvert</span><span lang="en">Open scientific software</span></h3>
+          <p>
+            <span lang="fr">Des bibliothèques documentées et testées, et des chaînes de traitement reproductibles, en Julia, R et Python.</span>
+            <span lang="en">Documented, tested libraries and reproducible pipelines in Julia, R and Python.</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="logiciels">
+      <h2><span lang="fr">Logiciels</span><span lang="en">Software</span></h2>
+      <p class="sub">
+        <span lang="fr">Deux solveurs Julia pour les problèmes de moindres carrés non linéaires sous contraintes.</span>
+        <span lang="en">Two Julia solvers for constrained nonlinear least-squares problems.</span>
+      </p>
+      <div class="grid2">
+        <div class="card">
+          <h3><a href="https://github.com/UncertainLab/Enlsip.jl">Enlsip.jl</a></h3>
+          <div class="tags"><span class="tag">Julia</span><span class="tag">MIT</span><span class="tag">JOSS 2024</span></div>
+          <p>
+            <span lang="fr">Version Julia d'ENLSIP, bibliothèque Fortran77 de Lindström et Wedin : une méthode de type Gauss-Newton pour les moindres carrés non linéaires sous contraintes générales.</span>
+            <span lang="en">Julia version of ENLSIP, the Fortran77 library by Lindström and Wedin: a Gauss-Newton type method for nonlinear least squares under general constraints.</span>
+          </p>
+          <pre><code>using Pkg
+Pkg.add("Enlsip")</code></pre>
+          <div class="links">
+            <a href="https://github.com/UncertainLab/Enlsip.jl"><span lang="fr">Code</span><span lang="en">Code</span></a>
+            <a href="https://uncertainlab.github.io/Enlsip.jl/stable/">Documentation</a>
+            <a href="https://doi.org/10.21105/joss.06226"><span lang="fr">Article JOSS</span><span lang="en">JOSS paper</span></a>
+          </div>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/UncertainLab/Traulls.jl">Traulls.jl</a></h3>
+          <div class="tags"><span class="tag">Julia</span><span class="tag">MIT</span><span class="tag">arXiv</span></div>
+          <p>
+            <span lang="fr">Solveur pour les moindres carrés non linéaires avec contraintes linéaires et non linéaires : lagrangien augmenté en boucle externe, gradient projeté à région de confiance en boucle interne.</span>
+            <span lang="en">Solver for nonlinear least squares with linear and nonlinear constraints: an augmented Lagrangian outer loop with an inner trust-region gradient-projection method.</span>
+          </p>
+          <pre><code>using Pkg
+Pkg.add(url="https://github.com/UncertainLab/Traulls.jl")</code></pre>
+          <div class="links">
+            <a href="https://github.com/UncertainLab/Traulls.jl"><span lang="fr">Code</span><span lang="en">Code</span></a>
+            <a href="https://arxiv.org/abs/2607.11239"><span lang="fr">Prépublication</span><span lang="en">Preprint</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="projets">
+      <h2><span lang="fr">Projets et tutoriels</span><span lang="en">Projects and tutorials</span></h2>
+      <p class="sub">
+        <span lang="fr">Travaux appliqués dont le code est ouvert.</span>
+        <span lang="en">Applied work with open code.</span>
+      </p>
+      <div class="grid2">
+        <div class="card">
+          <h3><a href="https://github.com/UncertainLab/short-term-airline-demand-forecasting"><span lang="fr">Prévision de la demande aérienne à court terme</span><span lang="en">Short-term airline demand forecasting</span></a></h3>
+          <div class="tags"><span class="tag">R</span><span class="tag">targets</span><span class="tag">renv</span></div>
+          <p>
+            <span lang="fr">Prévision structurelle de la demande et identification des marchés origine-destination latents, à partir des données ouvertes DB1B du Bureau of Transportation Statistics.</span>
+            <span lang="en">Structural demand forecasting and identification of latent origin-destination markets, using the open DB1B data from the Bureau of Transportation Statistics.</span>
+          </p>
+          <div class="links"><a href="https://github.com/UncertainLab/short-term-airline-demand-forecasting"><span lang="fr">Dépôt</span><span lang="en">Repository</span></a></div>
+        </div>
+        <div class="card">
+          <h3><a href="https://github.com/UncertainLab/ElecDemandTuto"><span lang="fr">Tutoriel : prévision de la demande d'électricité</span><span lang="en">Tutorial: electricity demand forecasting</span></a></h3>
+          <div class="tags"><span class="tag">Jupyter</span><span class="tag"><span lang="fr">Journées de l'optimisation 2024</span><span lang="en">Optimization Days 2024</span></span></div>
+          <p>
+            <span lang="fr">Matériel du tutoriel sur la prévision à court terme de la demande d'électricité, présenté aux Journées de l'optimisation 2024.</span>
+            <span lang="en">Material for the tutorial on short-term electricity demand forecasting given at the 2024 Optimization Days.</span>
+          </p>
+          <div class="links"><a href="https://github.com/UncertainLab/ElecDemandTuto"><span lang="fr">Dépôt</span><span lang="en">Repository</span></a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>© <span id="year">2026</span> UncertainLab · Université de Montréal</span>
+    <a href="https://github.com/UncertainLab">github.com/UncertainLab</a>
+  </div>
+</footer>
+
+<script>
+  (function () {
+    var root = document.documentElement, btn = document.getElementById('lang-toggle');
+    function set(lang) {
+      root.setAttribute('data-lang', lang);
+      root.setAttribute('lang', lang);
+      btn.textContent = lang === 'fr' ? 'EN' : 'FR';
+      try { localStorage.setItem('lang', lang); } catch (e) {}
+    }
+    var saved = null;
+    try { saved = localStorage.getItem('lang'); } catch (e) {}
+    set(saved || ((navigator.language || 'fr').toLowerCase().indexOf('fr') === 0 ? 'fr' : 'en'));
+    btn.addEventListener('click', function () {
+      set(root.getAttribute('data-lang') === 'fr' ? 'en' : 'fr');
+    });
+    document.getElementById('year').textContent = new Date().getFullYear();
+  })();
+</script>
+</body>
+</html>
